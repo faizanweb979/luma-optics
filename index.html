@@ -1231,7 +1231,7 @@ class RunwaySection extends HTMLElement{
   }
   /* ----- picker / add ----- */
   cardOf(el){return el.closest('.rw__item');}
-  pickerOf(card){return card.querySelector('[data-rw-picker]');}
+  pickerOf(card){ if(this.sheetPicker&&this.sheetCard===card)return this.sheetPicker; return card.querySelector('[data-rw-picker]');}
   selectedVariant(card){
     const picker=this.pickerOf(card);
     const checked=picker.querySelector('input[type=radio]:checked');
@@ -1321,7 +1321,10 @@ class RunwaySection extends HTMLElement{
     }
   }
   confirmAdd(confirmBtn){
-    const card=confirmBtn.closest('.rw__item');
+    // On phones the picker is MOVED into .rw-sheet-host (outside any .rw__item),
+    // so closest('.rw__item') is null there — fall back to the sheet's card.
+    const card=confirmBtn.closest('.rw__item')||this.sheetCard;
+    if(!card)return;
     const v=this.selectedVariant(card);
     const msg=this.panels[this.index].querySelector('[data-rw-msg]');
     if(!v||!v.a){
